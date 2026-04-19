@@ -1,0 +1,1816 @@
+Getting Started
+Introduction
+Payd is a global payments platform that makes it simple for freelancers, creatives, remote workers, and the businesses that work with them to get paid globally and spend locally. The Payd API lets you integrate payments directly into your application.
+
+What you can build
+💳
+Collect Payments
+Accept M-Pesa, mobile money, bank transfers, and card payments from customers across Africa.
+
+🏦
+Send Payouts
+Disburse funds to mobile wallets, bank accounts, and merchant accounts across the continent.
+
+🔄
+Internal Transfers
+Move money instantly between Payd accounts with zero fees.
+
+🌍
+Pan-African Coverage
+Reach customers and partners in Kenya, Nigeria, South Africa, and more with a single integration.
+
+Base URL
+All Payd API requests are made against a single production base URL:
+
+Base URL
+Copy
+https://api.payd.money
+No sandbox yet. Payd currently operates in production only. A sandbox environment is under development. In the meantime, test with small transaction amounts within network limits and always rely on webhook callbacks to confirm final transaction status.
+Quick start
+Follow these steps to make your first API call:
+
+1
+Create a Payd account
+Sign up at app.payd.money and complete KYC verification to activate your account.
+
+2
+Generate API keys
+Go to Profile → API Keys in the Payd dashboard. Name your key and save the username and password securely - they are shown only once.
+
+3
+Make your first API call
+Use HTTP Basic Authentication with your credentials to call any Payd endpoint. Start with a small M-Pesa collection to verify your integration.
+
+4
+Handle webhooks
+Set up a callback URL to receive transaction status updates. The webhook is the source of truth for whether a transaction succeeded or failed.
+
+Your first request
+Here's a simple M-Pesa collection request to get started. Replace the credentials and phone number with your own:
+
+cURL
+Copy
+curl -X POST https://api.payd.money/api/v2/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "channel": "MPESA",
+    "amount": 10,
+    "phone_number": "0700000000",
+    "narration": "Test payment",
+    "currency": "KES",
+    "callback_url": "https://your-server.com/webhook"
+  }'
+What happens next? If successful, the customer receives an STK push on their phone to authorize the payment. Once they enter their M-Pesa PIN, Payd sends a webhook to your callback_url with the final result.
+Supported markets
+Payd currently supports 20 countries across Africa. See full coverage details at payd.money/coverage and pricing at payd.money/pricing (custom pricing may apply).
+
+Country	Dial Code	Currency
+🇰🇪 Kenya	+254	KES
+🇺🇬 Uganda	+256	UGX
+🇷🇼 Rwanda	+250	RWF
+🇹🇿 Tanzania	+255	TZS
+🇬🇭 Ghana	+233	GHS
+🇳🇬 Nigeria	+234	NGN
+🇨🇮 Cote d'Ivoire	+225	XOF
+🇸🇳 Senegal	+221	XOF
+🇹🇬 Togo	+228	XOF
+🇧🇯 Benin	+229	XOF
+🇲🇱 Mali	+223	XOF
+🇧🇫 Burkina Faso	+226	XOF
+🇨🇲 Cameroon	+237	XAF
+🇬🇦 Gabon	+241	XAF
+🇨🇬 Republic of Congo	+242	XAF
+🇨🇩 DR Congo	+243	CDF
+🇿🇦 South Africa	+27	ZAR
+🇿🇲 Zambia	+260	ZMW
+🇲🇼 Malawi	+265	MWK
+🇧🇼 Botswana	+267	BWP
+Use the Network Discovery API to check which payment networks (mobile money and bank) are available in each country.
+
+Get started
+🔑
+Authentication
+Set up your API credentials
+
+📖
+Core Concepts
+Understand how Payd APIs work
+
+...
+
+Getting Started
+Authentication
+Payd uses HTTP Basic Authentication for all API requests. You'll need to generate API credentials from your Payd dashboard before making any calls.
+
+Generating API keys
+To get your API credentials, follow these steps in the Payd web app:
+
+1
+Log in to the Payd Web App
+Go to app.payd.money and sign in with your Payd account. Your account must be activated and KYC verified.
+
+2
+Navigate to API Keys
+On desktop: open the Profile dropdown (top-right corner). On mobile: go to My Account. Then select API Keys.
+
+3
+Create a new API key
+Give your API key a descriptive name (e.g., Production or My App) and click generate.
+
+4
+Save your credentials
+Payd will display a Username and Password. Copy and store them securely - these credentials are shown only once and cannot be retrieved later.
+
+Important Your API credentials are shown only once when generated. Store them securely in your environment variables or a secrets manager. If you lose your credentials, you'll need to generate a new API key.
+How authentication works
+Every API request must include an Authorization header with your credentials encoded in Base64:
+
+Authorization Header
+Copy
+Authorization: Basic base64(username:password)
+For example, if your API username is my_api_user and password is my_api_pass, the header would be:
+
+Example Header
+Copy
+Authorization: Basic bXlfYXBpX3VzZXI6bXlfYXBpX3Bhc3M=
+Most HTTP libraries handle Basic Auth natively - you typically don't need to manually encode the header.
+
+Authenticated request examples
+Here's how to make an authenticated API call in different languages. This example initiates an M-Pesa collection:
+
+cURL
+JavaScript
+Python
+PHP
+Go
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "channel": "MPESA",
+    "amount": 10,
+    "phone_number": "0700000000",
+    "narration": "Payment for goods",
+    "currency": "KES",
+    "callback_url": "https://your-server.com/callback"
+  }'
+What your credentials authenticate
+Your API credentials provide access to all Payd API operations:
+
+Collections / Payins - Accept payments via M-Pesa, mobile money, bank transfers, and cards
+Payouts - Send money to mobile wallets, bank accounts, and merchants
+Network discovery - Query available payment networks and channels
+Payd-to-Payd transfers - Move money between Payd accounts
+Security best practices
+🔒
+Never expose credentials in client-side code
+Always make API calls from your server. Never include API keys in frontend JavaScript, mobile apps, or public repositories.
+
+🗝️
+Use environment variables
+Store credentials in environment variables or a secrets manager like AWS Secrets Manager, Vault, or your platform's native secret store.
+
+🔄
+Rotate keys regularly
+Generate new API keys periodically. Revoke any keys you suspect may have been compromised.
+
+Up next
+📖
+Core Concepts
+Learn about transaction references and webhooks
+
+💳
+Kenya Payins
+Start collecting M-Pesa payments
+
+Getting Started
+Core Concepts
+Before integrating with Payd, it's important to understand the fundamental concepts that underpin every transaction.
+
+Transaction reference
+Every Payd transaction generates a unique transaction_reference. This is the primary identifier used across the entire lifecycle of a transaction:
+
+API responses - Returned when a transaction is initiated
+Webhooks - Included in every callback notification
+Reconciliation - Used to match and verify transactions
+Support - Required when contacting Payd about a transaction
+Example response with transaction_reference
+Copy
+{
+  "transaction_reference": "9BD103350408eR",
+  "success": true,
+  "status": "SUCCESS",
+  "message": "Processed successfully"
+}
+The suffix of the reference indicates the transaction type:
+
+Suffix	Type
+eR	Receipt (payin/collection)
+eW	Withdrawal (payout)
+eS	Payd-to-Payd transfer
+eT	Top-up
+Always store the transaction reference. Save the transaction_reference from every API response. You'll need it to correlate webhooks, handle support queries, reconcile payments, and look up transaction status.
+Source of truth for status
+A common mistake when integrating payment APIs is to assume a successful API response means the transaction is complete. With Payd, the flow is asynchronous:
+
+Context	Source of Truth
+Was the API request accepted?	success boolean in API response
+Did the transaction actually complete?	result_code + status in webhook
+Transaction succeeded	result_code = 0 and status = "success"
+Transaction failed	result_code ≠ 0 and status = "failed"
+Never rely on the API response alone. The initial API response only confirms that the request was received and processing has started. The webhook callback is the only reliable indicator of whether the transaction ultimately succeeded or failed.
+Transaction flow
+Here's what happens when you initiate a Payd transaction:
+
+1
+Your server sends an API request
+POST to the relevant endpoint with authentication and payload
+
+2
+Payd validates and processes
+Returns transaction_reference and success: true
+
+3
+User action required (if applicable)
+Customer enters M-Pesa PIN, completes bank transfer, etc.
+
+4
+Webhook delivered to your callback_url
+Contains result_code - the definitive transaction outcome
+
+Transaction categories
+Payd APIs support the following transaction types. Each has slightly different request formats and flows, but all converge on a transaction reference and webhook callback.
+
+Collections (Payins)
+• Kenya M-Pesa (STK Push)
+• Pan-African mobile money & bank
+• Card payments (Visa, Mastercard)
+Payouts
+• Mobile money wallets
+• Bank accounts
+• Merchants (Paybill / Till)
+• Other Payd users
+Key integration principles
+📦
+Always store the transaction_reference
+This is your primary key for tracking, reconciliation, and support.
+
+🔔
+Always wait for webhook confirmation
+Don't mark transactions as complete based on the API response alone.
+
+🔍
+Network discovery is required for Pan-African flows
+Before processing pan-African transactions, query available networks and use their IDs in your request.
+
+🔀
+Handle hosted checkouts for cards and South African banks
+Some payment methods return a checkout URL that the user must be redirected to.
+
+Up next
+🔔
+Webhooks
+Set up callback handling
+
+💳
+Kenya Payins
+Your first collection integration
+
+..
+Getting Started
+Webhooks
+Payd uses webhooks (also called callbacks) to notify your application about the final outcome of a transaction. This is the only reliable way to know whether a payment succeeded or failed.
+
+How webhooks work
+When you initiate a payment via the Payd API, you include a callback_url (also referred to as forward_url) in your request payload. Once the transaction reaches its final state — success or failure — Payd sends an HTTP POST request to that URL with a JSON body containing the result.
+
+Your Server
+POST /api/v2/payments
+Includes callback_url
+→
+Payd
+Processes transaction
+Waits for final outcome
+→
+Your Callback URL
+POST /webhook/payd
+Receives JSON result
+Callback URL must be publicly reachable. Payd will POST the webhook to the exact URL you provided. Make sure it is accessible over the internet and responds with an HTTP 200 status code.
+Kenya M-Pesa webhooks
+When a Kenya M-Pesa transaction completes, Payd forwards the result to your callback_url. The payload shape differs slightly between success and failure outcomes.
+
+Successful M-Pesa transaction
+On success, you receive the full transaction details including the M-Pesa receipt number in third_party_trans_id.
+
+M-Pesa Success Webhook
+Copy
+{
+  "transaction_reference": "9BD103739849eR",
+  "result_code": 0,
+  "remarks": "Successfully processes m-pesa transaction",
+  "third_party_trans_id": "UB9C46DH3Q",
+  "amount": 10,
+  "transaction_date": "2026-02-09 10:37:50.286784611 +0000 UTC m=+448005.605396772",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Failed M-Pesa transaction
+On failure, the payload is smaller. Fields like amount, third_party_trans_id, and user_id are omitted. The remarks field contains the failure reason.
+
+M-Pesa Failure Webhook
+Copy
+{
+  "transaction_reference": "9BD104311505eR",
+  "result_code": 1,
+  "remarks": "Transaction failed with message: [Request Cancelled by user.]",
+  "transaction_date": "November",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": ""
+}
+Kenya M-Pesa failure codes For Kenya M-Pesa, a result_code of 1 indicates the transaction failed (e.g., user cancelled, insufficient funds, or timeout). Always check remarks for the specific failure message.
+Pan-African webhooks
+Pan-African transactions (mobile money networks across Africa outside of Kenya M-Pesa) follow a similar webhook pattern but have some differences in field values.
+
+Successful Pan-African transaction
+On success, the amount is computed in KES (the accounting currency). The third_party_trans_id is the transaction ID from the network if available; otherwise, the Payd reference is used. The customer_name may contain the customer's phone number.
+
+Pan-African Success Webhook
+Copy
+{
+  "transaction_reference": "9BD113419309eW",
+  "result_code": 0,
+  "remarks": "complete",
+  "third_party_trans_id": "9BD113419309eW",
+  "amount": 132.61,
+  "transaction_date": "2026-02-09 11:34:42.692858332 +0000 UTC m=+451424.989475964",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "+250700000000",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Failed Pan-African transaction
+On failure, the payload includes a status field (e.g., "failed") and uses a different result code.
+
+Pan-African Failure Webhook
+Copy
+{
+  "transaction_reference": "9BD110009989eR",
+  "result_code": 3000,
+  "remarks": "other",
+  "transaction_date": "2026-02-09 11:11:38.71307619 +0000 UTC m=+13396.698281768",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": "failed"
+}
+Pan-African failure codes For Pan-African transactions, a result_code of 3000 indicates a generic failure. Check the remarks and status fields for details.
+Webhook fields reference
+Below is a complete reference of all fields that may appear in a Payd webhook payload. Not all fields are present in every webhook — failed transactions typically omit fields like amount and third_party_trans_id.
+
+Field	Type	Description
+transaction_reference	string	Unique Payd transaction identifier. Use this as an idempotency key.
+result_code	integer	0 = success. Non-zero = failure (1 for Kenya M-Pesa, 3000 for Pan-African).
+remarks	string	Human-readable description of the outcome. Contains the failure reason on error.
+third_party_trans_id	string	External provider transaction ID. For M-Pesa this is the Safaricom receipt number. For Pan-African it is the network transaction ID if available, otherwise the Payd reference.
+amount	number	Transaction amount. For Pan-African transactions this is computed in KES (accounting currency). Present on success.
+transaction_date	string	Timestamp of the transaction. Format may vary between success and failure payloads.
+forward_url	string	The callback URL that this webhook was delivered to (mirrors your original callback_url).
+order_id	string	Your custom order identifier, if provided in the original request. Empty string if not set.
+user_id	string	The Payd user ID associated with the transaction. Present on success.
+customer_name	string	Customer name or phone number. May be empty for M-Pesa; may contain the phone number for Pan-African.
+success	boolean	true if the transaction succeeded, false otherwise.
+status	string	Transaction status string. Typically present on failure payloads (e.g., "failed"). May be empty.
+web3_transaction_reference	string	Web3/blockchain transaction reference. Empty string for non-Web3 transactions.
+Key fields explained
+result_code
+The primary indicator of transaction outcome. A value of 0 means the transaction succeeded. For failures, Kenya M-Pesa uses 1 and Pan-African uses 3000. Always check this field alongside success for reliable determination.
+
+third_party_trans_id
+The transaction ID from the external payment network. For Kenya M-Pesa, this is the Safaricom M-Pesa receipt number (e.g., UB9C46DH3Q). For Pan-African transactions, this is the network's transaction ID if one was returned; otherwise, Payd passes its own reference. Only present on success.
+
+transaction_reference
+The unique Payd-generated reference for the transaction. This is present in every webhook (success and failure) and should be used as your idempotency key to prevent duplicate processing.
+
+Result codes
+The result_code values differ by transaction type:
+
+Code	Type	Meaning	Action
+0	All	Success	Transaction completed — fulfill the order
+1	Kenya M-Pesa	Failed	User cancelled, insufficient funds, timeout, or other M-Pesa error
+3000	Pan-African	Failed	Generic network failure — check remarks and status for details
+Handling webhooks
+Your webhook endpoint should accept an HTTP POST request with a JSON body. Below are examples for common server frameworks:
+
+Node.js (Express)
+Python (Flask)
+PHP
+Go
+javascript
+Copy
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+app.post('/webhook/payd', (req, res) => {
+  const {
+    transaction_reference,
+    result_code,
+    remarks,
+    success,
+    amount,
+    third_party_trans_id,
+    customer_name,
+    status
+  } = req.body;
+
+  // Always respond 200 immediately to acknowledge receipt
+  res.status(200).json({ received: true });
+
+  // Log the incoming webhook
+  console.log('Webhook received:', transaction_reference);
+
+  if (result_code === 0 && success) {
+    // Transaction succeeded
+    console.log('Payment successful:', amount);
+    console.log('Third-party ID:', third_party_trans_id);
+    // TODO: Update your database, fulfill the order, etc.
+    // Use transaction_reference as idempotency key
+  } else {
+    // Transaction failed
+    console.log('Payment failed:', remarks);
+    console.log('Result code:', result_code, '| Status:', status);
+    // TODO: Mark order as failed, notify user, etc.
+  }
+});
+
+app.listen(3000, () => console.log('Webhook server running on :3000'));
+Best practices
+200
+Respond with HTTP 200 immediately
+Send a 200 response as soon as you receive the webhook, before doing any heavy processing. This prevents Payd from treating the delivery as failed.
+
+#
+Handle webhooks idempotently
+Use transaction_reference as a unique key. Before processing, check if you have already handled this transaction to avoid duplicate fulfillment.
+
+S
+Use HTTPS for your callback URL
+Always use an HTTPS endpoint in production to ensure webhook data is encrypted in transit.
+
+L
+Log all incoming webhooks
+Persist the full webhook payload for every delivery. This is invaluable for debugging, reconciliation, and resolving disputes.
+
+A
+Process asynchronously
+If your webhook handler involves heavy work (e.g., sending emails, updating multiple records), queue the work and return 200 immediately. Process the payload in a background job.
+
+Quick checklist
+Respond with HTTP 200 immediately
+Process the webhook asynchronously if it requires heavy work
+Handle duplicate webhooks idempotently (use transaction_reference as a key)
+Log all incoming webhooks for debugging and reconciliation
+Use HTTPS for your callback URL in production
+Check both result_code and success to determine transaction outcome
+Continue reading
+💳
+Kenya Payins
+Collect M-Pesa payments in Kenya
+
+Pan-African Payins
+Collect mobile money across Africa
+
+API Playground
+Test endpoints interactively
+
+🔑
+Authentication
+Set up API credentials
+
+...
+Collections
+Kenya Payins (M-Pesa)
+Collect payments from M-Pesa users in Kenya using STK Push. When you initiate a payment, the customer receives a prompt on their phone to enter their M-Pesa PIN and authorize the transaction.
+
+How it works
+1
+You send a POST request with the customer's phone number and amount
+2
+Payd sends an STK push to the customer's phone
+3
+Customer enters their M-Pesa PIN to complete the payment
+4
+Payd sends a webhook to your callback_url with the final result
+Endpoint
+POST
+/api/v2/payments
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+username	string	Required	Your Payd account username
+channel	string	Required	Payment channel. Currently only "MPESA" is available
+amount	number	Required	Amount in KES. Minimum 10, maximum 250,000
+phone_number	string	Required	Kenyan phone number starting with 0 (must be exactly 10 digits)
+narration	string	Required	Reason for the collection, shown to the customer
+currency	string	Required	Must be "KES" for Kenya payments
+callback_url	string	Required	URL where Payd will send the transaction webhook
+Phone number format The phone number must be a valid Kenyan number starting with 0 and exactly 10 digits long. For example: 0700000000
+Request examples
+cURL
+JavaScript
+Python
+PHP
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "channel": "MPESA",
+    "amount": 10,
+    "phone_number": "0700000000",
+    "narration": "Payment for goods",
+    "currency": "KES",
+    "callback_url": "https://your-server.com/callback"
+  }'
+Responses
+Success Response
+The STK push was sent to the customer's phone. They must now enter their M-Pesa PIN to complete the payment. The success: true here only means the request was accepted - wait for the webhook for the final outcome.
+
+200 OK
+Copy
+{
+  "payment_method": "mobile",
+  "status": "SUCCESS",
+  "transaction_reference": "9BD103350408eR",
+  "success": true,
+  "message": "Processed successfully",
+  "trackingId": "",
+  "reference": "",
+  "result": null
+}
+Error Response
+The request failed validation. Returns an error status code (e.g. 400).
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "number (7458969711) is not valid kenyan number"
+}
+Webhook response
+After the customer interacts with the STK push, Payd sends a POST request to your callback_url with the final transaction status. The result_code and status together are the source of truth for the transaction outcome.
+
+Payment completed
+The third_party_trans_id is the M-Pesa transaction receipt number from Safaricom.
+
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD103739849eR",
+  "result_code": 0,
+  "remarks": "Successfully processes m-pesa transaction",
+  "third_party_trans_id": "UB9C46DH3Q",
+  "amount": 10,
+  "transaction_date": "2026-02-09 10:37:50.286784611 +0000 UTC m=+448005.605396772",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Payment failed / cancelled
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD104311505eR",
+  "result_code": 1,
+  "remarks": "Transaction failed with message: [Request Cancelled by user.]",
+  "transaction_date": "November",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": ""
+}
+Important The initial API response only confirms the STK push was sent. Always wait for the webhook callback to determine the final outcome. Check result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Limits
+Limit	Value
+Minimum amount	KES 10
+Maximum amount	KES 250,000
+Currency	KES only
+Related
+🌍
+Pan-African Payins
+Collect payments across Africa
+
+💳
+Card Payments
+Accept Visa and Mastercard
+...
+Collections
+Pan-African Payins
+Collect payments from customers across Africa via mobile money and bank transfers. Pan-African payins require network discovery before making a request - you must first query available networks for the target country.
+
+Prerequisites
+Network Discovery Required Before making a Pan-African payin, you must call the Network Discovery API to get the correct network_code (the id field) and channel_id (the selected_channel_id field) for the target country and payment method.
+Endpoint
+POST
+/api/v3/payments
+Note: Pan-African payins use the v3 API, unlike Kenya M-Pesa which uses v2.
+
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+username	string	Required	The Payd username of the requesting/collecting account
+account_name	string	Required	"bank" for bank networks or "phone" for mobile money networks - must match the network type
+amount	number	Required	Transaction amount in the specified currency. Must be within the network min_amount and max_amount limits
+phone_number	string	Required	Phone number of the payer, with country code starting with + (e.g., +2340000000000)
+account_number	string	Required	The mobile money account number (with country code and +) or the bank account number from which the payment will be made
+network_code	string	Required	The id of the specific network from the Network Discovery API - do not hardcode, always fetch dynamically
+channel_id	string	Required	The selected_channel_id from the specific network in the Network Discovery API response
+redirect_url	string	Optional	Needed for countries like South Africa where the payin flow uses a hosted checkout. User is redirected here after completing payment
+narration	string	Required	A reason/description for the collection
+currency	string	Required	The currency of the payin - must match the country of the network (e.g., NGN for Nigeria, ZAR for South Africa, GHS for Ghana)
+callback_url	string	Required	The URL to which Payd will send a webhook with the transaction status once updated
+transaction_channel	string	Required	"bank" or "phone" - must match the network type (bank for bank networks, phone for mobile money networks)
+Request body (annotated)
+Here is the complete request payload with comments explaining each field and where its value comes from:
+
+POST /api/v3/payments - Annotated
+Copy
+{
+  "username": "your_payd_username",       // Payd username of the requesting account
+  "account_name": "bank",                 // "bank" for bank networks, "phone" for mobile networks
+  "amount": 1800,                         // Amount in the specified currency
+  "phone_number": "+2340000000000",       // Payer's phone number with country code (+)
+  "account_number": "0000000000",         // Mobile money number (with + and country code) or bank account number
+  "network_code": "344f1324-...",         // The "id" from the Network Discovery API
+  "channel_id": "af944f0c-...",           // The "selected_channel_id" from Network Discovery
+  "redirect_url": "https://your-server.com/redirect",  // For South African hosted checkout redirects
+  "narration": "Payment for goods",       // Reason for the collection
+  "currency": "NGN",                      // Must match the country of the network
+  "callback_url": "https://your-server.com/callback",  // Webhook URL for status updates
+  "transaction_channel": "bank"           // "bank" or "phone", matching the network type
+}
+Field reference
+How each field maps from the Network Discovery API and how it should be formatted:
+
+Field	Source / Format
+network_code	The id of the network from Network Discovery. Never hardcode.
+channel_id	The selected_channel_id from the same network object.
+account_name	"bank" if from banks array, "phone" if from mobile array.
+transaction_channel	Same as account_name - "bank" or "phone".
+account_number	Mobile: phone number with + and country code (e.g., +250700000000). Bank: bank account number.
+currency	Must match the country of the network (NGN for Nigeria, ZAR for South Africa, UGX for Uganda, etc.).
+amount	Must fall within the network's min_amount and max_amount.
+redirect_url	Required for South African hosted checkout. User is redirected here after completing payment via Open Banking.
+Request examples
+This example shows a Nigerian bank payin. The network_code and channel_id values are obtained from the Network Discovery API with transaction_type=receipt and dial_code=+234.
+
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -X POST https://api.payd.money/api/v3/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "account_name": "bank",
+    "amount": 1800,
+    "phone_number": "+2340000000000",
+    "account_number": "0000000000",
+    "network_code": "344f1324-11fb-4875-bd74-fbb43cd2b32d",
+    "channel_id": "af944f0c-ba70-47c7-86dc-1bad5a6ab4e4",
+    "redirect_url": "https://your-server.com/redirect",
+    "narration": "Payment for goods",
+    "currency": "NGN",
+    "callback_url": "https://your-server.com/callback",
+    "transaction_channel": "bank"
+  }'
+Response variants
+The response format depends on the payment method and country. There are three main variants:
+
+1. Mobile money response
+For mobile money payins, the user receives a prompt on their phone to authorize the payment. The API responds immediately to confirm the request was accepted. Wait for the webhook for the final outcome.
+
+200 OK - Mobile Money
+Copy
+{
+  "payment_method": "mobile",
+  "status": "SUCCESS",
+  "transaction_reference": "9BD110009989eR",
+  "success": true,
+  "message": "processing",
+  "trackingId": "",
+  "reference": "",
+  "result": null
+}
+2. Bank transfer response
+For bank transfers in countries like Nigeria, Payd returns bank account details. Display these to your customer so they can complete the transfer manually.
+
+200 OK - Bank Transfer
+Copy
+{
+  "payment_method": "mobile",
+  "status": "SUCCESS",
+  "bank_account": {
+    "name": "PAGA",
+    "branch_code": "",
+    "account_number": "0755758717",
+    "account_name": "Dummy Account Name",
+    "account_reference": "9BD110816195eR"
+  },
+  "transaction_reference": "9BD110816195eR",
+  "success": true,
+  "trackingId": "",
+  "reference": "",
+  "result": null
+}
+3. South Africa bank response (hosted checkout)
+For South African bank payins, Payd returns a checkout_url. The customer completes the transaction through a hosted checkout connected to banks via Open Banking - not via the bank account details in the response.
+
+200 OK - South Africa Hosted Checkout
+Copy
+{
+  "payment_method": "mobile",
+  "status": "SUCCESS",
+  "checkout_url": "https://secure.peachpayments.com/checkout?plugin=session&checkoutId=example123",
+  "bank_account": {
+    "name": "Peach-v2",
+    "branch_code": "",
+    "account_number": "",
+    "account_name": "",
+    "account_reference": "9BD111705421eR"
+  },
+  "transaction_reference": "9BD111705421eR",
+  "success": true,
+  "trackingId": "",
+  "reference": "",
+  "result": null
+}
+South Africa: use checkout_url, not bank details For South African bank payins, the checkout_url is what completes the transaction. Redirect the customer to this URL. After payment, they will be sent to your redirect_url. The bank account fields in the response should not be used for manual transfers.
+Error response
+The request failed validation. Returns an error status code (e.g., 400).
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "invalid phone number"
+}
+Webhook responses
+After the payment is processed, Payd sends a POST request to your callback_url with the final transaction status. The result_code and status together are the source of truth for the transaction outcome.
+
+Payment completed
+The amount is computed in KES (accounting currency). The third_party_trans_id is the transaction ID from the payment network if available; otherwise the Payd reference is passed.
+
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD113419309eW",
+  "result_code": 0,
+  "remarks": "complete",
+  "third_party_trans_id": "9BD113419309eW",
+  "amount": 132.61,
+  "transaction_date": "2026-02-09 11:34:42.692858332 +0000 UTC m=+451424.989475964",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "+250700000000",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Payment failed
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD110009989eR",
+  "result_code": 3000,
+  "remarks": "other",
+  "transaction_date": "2026-02-09 11:11:38.71307619 +0000 UTC m=+13396.698281768",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": "failed"
+}
+Important The initial API response only confirms the payin request was accepted. Always wait for the webhook callback to determine the final outcome. Check result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Related
+🔍
+Network Discovery
+Find available payment networks
+
+💳
+Card Payments
+Accept Visa and Mastercard
+
+...
+
+Collections
+Card Payments
+Accept Visa and Mastercard payments through a hosted checkout page powered by Pesapal. Cards from Kenya and internationally are supported. Currently supports KES only.
+
+How it works
+1
+You send a POST request with the amount and customer details
+2
+Payd returns a checkout_url - a hosted payment page
+3
+You redirect the customer to the checkout URL to enter their card details
+4
+Payd sends a webhook to your callback_url with the final result
+Requirements
+Card access requires approval Card payments are not enabled by default. Contact Payd support at payd.money/contact or email hi@payd.money (cc compliance@payd.money) to request card payment access for your account.
+Endpoint
+POST
+/api/v2/payments
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+username	string	Required	Your Payd account username
+channel	string	Required	Must be "card"
+payment_method	string	Required	Must be "card"
+amount	number	Required	Amount in KES. Must be above KES 100
+phone_number	string	Required	Customer phone number (10 digits, starting with 0)
+narration	string	Required	Reason for the payment, shown to the customer
+currency	string	Required	Must be "KES". Cards from outside Kenya are supported
+callback_url	string	Required	URL where Payd will send the transaction webhook
+Currency note Only KES is currently supported, but cards issued outside Kenya can still be used to pay.
+Request examples
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "channel": "card",
+    "payment_method": "card",
+    "amount": 101,
+    "phone_number": "0700000000",
+    "narration": "Payment for goods",
+    "currency": "KES",
+    "callback_url": "https://your-server.com/callback"
+  }'
+Responses
+Success Response
+The payment request was accepted. The customer must be redirected to the checkout_url to complete the card payment on the hosted checkout page. The success: true here only means the request was accepted - wait for the webhook for the final outcome.
+
+200 OK
+Copy
+{
+  "payment_method": "mobile",
+  "status": "SUCCESS",
+  "checkout_url": "https://pay.pesapal.com/iframe/PesapalIframe3/Index?OrderTrackingId=example-tracking-id",
+  "transaction_reference": "9BD114038965eR",
+  "success": true,
+  "message": "Payment request sent successfully",
+  "trackingId": "",
+  "reference": "",
+  "result": null
+}
+Error Response
+The request failed validation. Returns an error status code (e.g. 400). Error responses match those of Kenya M-Pesa Payins.
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "number (7458969711) is not valid kenyan number"
+}
+Webhook response
+After the customer completes or cancels the card payment, Payd sends a POST request to your callback_url with the final transaction status. Webhook callbacks match those of Kenya M-Pesa Payins. The result_code and status together are the source of truth: result_code: 0 + status: "success" = succeeded, result_code: 1 + status: "failed" = failed.
+
+Payment completed
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD103739849eR",
+  "result_code": 0,
+  "remarks": "Successfully processes m-pesa transaction",
+  "third_party_trans_id": "UB9C46DH3Q",
+  "amount": 101,
+  "transaction_date": "2026-02-09 10:37:50.286784611 +0000 UTC m=+448005.605396772",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Payment failed / cancelled
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD104311505eR",
+  "result_code": 1,
+  "remarks": "Transaction failed with message: [Request Cancelled by user.]",
+  "transaction_date": "November",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": ""
+}
+Important The initial API response only confirms the payment request was accepted. Always wait for the webhook callback to determine the final outcome. Check result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Important notes
+💰
+Minimum amount: KES 100
+Card payments require a minimum transaction amount above KES 100.
+
+🌍
+International cards supported
+Cards issued outside Kenya are accepted through the hosted checkout. Only KES currency is currently supported.
+
+⏱️
+Settlement: 48 working hours
+Card payments settle to your balance after 48 working hours from the transaction date.
+
+🔒
+Card access must be requested
+Contact support at payd.money/contact or email hi@payd.money (cc compliance@payd.money).
+
+Related
+🏦
+Pan-African Payouts
+Send money across Africa
+
+🔔
+Webhooks
+Handle payment notifications
+
+..
+Payouts
+Kenya Payouts (M-Pesa)
+Send money to M-Pesa users in Kenya. When you initiate a withdrawal, the recipient receives the funds directly to their M-Pesa wallet.
+
+How it works
+1
+You send a POST request with the recipient's phone number and amount
+2
+Payd processes the withdrawal and sends the funds via M-Pesa
+3
+The recipient receives the funds in their M-Pesa wallet
+4
+Payd sends a webhook to your callback_url with the final result
+Endpoint
+POST
+/api/v2/withdrawal
+Note: Kenya payouts use the /withdrawal endpoint, distinct from the /payments endpoint used for collections and other payout types.
+
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+phone_number	string	Required	Recipient Kenyan phone number starting with 0 (must be exactly 10 digits)
+amount	number	Required	Amount in KES to send. Minimum 10, maximum 250,000
+narration	string	Required	A reason/description for the withdrawal
+callback_url	string	Required	The URL to which Payd will send a webhook with the transaction status once updated
+channel	string	Required	Must be "MPESA"
+currency	string	Required	Must be "KES"
+wallet_type	string	Optional	"local" (default) or "USD". When set to "USD", the payout is funded from your USD wallet. The amount is still specified in KES and Payd converts from your USD balance automatically
+Phone number format The phone number must be a valid Kenyan number starting with 0 and exactly 10 digits long. For example: 0700000000
+Request examples
+cURL
+JavaScript
+Python
+PHP
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/withdrawal \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "phone_number": "0700000000",
+    "amount": 100,
+    "narration": "Withdrawal request",
+    "callback_url": "https://your-server.com/callback",
+    "channel": "MPESA",
+    "currency": "KES"
+  }'
+Responses
+Success Response
+The withdrawal request was accepted. The correlator_id is the Payd transaction reference. Wait for the webhook to confirm the final status.
+
+200 OK
+Copy
+{
+  "success": true,
+  "correlator_id": "9BD141203407eW",
+  "message": "Transaction request sent successfully",
+  "status": "SUCCESS",
+  "channel": "",
+  "amount": 0
+}
+Error Response
+The request failed validation. Returns an error status code (e.g. 400).
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "number (7458969711) is not valid kenyan number"
+}
+Webhook response
+After the withdrawal is processed, Payd sends a POST request to your callback_url. The result_code and status together are the source of truth for the transaction outcome.
+
+Outcome	result_code	status
+Success	0	"success"
+Failed	1	"failed"
+Withdrawal completed
+The third_party_trans_id is the M-Pesa transaction receipt number from Safaricom. The phone_number is partially masked in the webhook for security.
+
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD141338537eW",
+  "phone_number": "2547*****971",
+  "result_code": 0,
+  "remarks": "Transaction processed successfully with reference: [UB9GC67IGU]",
+  "third_party_trans_id": "UB9GC67IGU",
+  "amount": 100,
+  "transaction_date": "2026-02-09 14:13:41.098869624 +0000 UTC m=+5792.010255964",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": true,
+  "status": "success"
+}
+Withdrawal failed
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD104311505eR",
+  "phone_number": "2547*****971",
+  "result_code": 1,
+  "remarks": "Transaction failed with message: [Request Cancelled by user.]",
+  "transaction_date": "November",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": "failed"
+}
+Important The initial API response only confirms the withdrawal request was accepted. Always wait for the webhook callback to determine the final outcome. Check both result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Limits
+Limit	Value
+Minimum amount	KES 10
+Maximum amount	KES 250,000
+Currency	KES only
+Related
+🌍
+Pan-African Payouts
+Send money across Africa
+
+🏪
+Merchant Payouts
+Pay to Paybill and Till numbers
+...
+
+Payouts
+Pan-African Payouts
+Send money to mobile wallets and bank accounts across Africa. Like payins, payouts require network discovery to determine the correct network, channel, and provider details before making a request.
+
+Prerequisites
+Network Discovery Required Before making a payout, call the Network Discovery API with transaction_type=withdrawal to get the correct network_code (the id field), channel_id (the selected_channel_id field), provider_name (the name field), and provider_code (the code field) for the target country and payment method.
+Endpoint
+POST
+/api/v2/payments
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+username	string	Required	The Payd username of the requesting/sending account
+network_code	string	Required	The id of the specific network from the Network Discovery API - do not hardcode, always fetch dynamically
+account_name	string	Required	"bank" for bank networks or "phone" for mobile money networks - must match the network type
+account_holder_name	string	Required	Name of the recipient - the bank account name or mobile money account name of the person receiving the payout
+account_number	string	Required	Mobile money account number (with country code and +) or bank account number being paid out to
+amount	number	Required	Amount to send in the specified currency. Must be within the network min_amount and max_amount limits
+phone_number	string	Required	Phone number of the recipient, with country code starting with + (e.g., +2340000000000)
+channel_id	string	Required	The selected_channel_id from the specific network in the Network Discovery API response
+narration	string	Required	A reason/description for the payout
+currency	string	Required	The currency of the payout - must match the country of the network (e.g., NGN for Nigeria, ZAR for South Africa)
+callback_url	string	Required	The URL to which Payd will send a webhook with the transaction status once updated
+transaction_channel	string	Required	"bank" or "phone" - must match the network type
+channel	string	Required	"bank" or "phone" - must match the network type (same value as transaction_channel)
+provider_name	string	Required	The name from the specific network in the Network Discovery API response (e.g., "OPay", "MTN Mobile Money")
+provider_code	string	Required	The code from the specific network in the Network Discovery API response (e.g., "100004")
+wallet_type	string	Optional	"local" (default) or "USD". When set to "USD", the payout is funded from your USD wallet. The amount is still specified in the payout currency (e.g., NGN, ZAR) and Payd converts from your USD balance automatically
+Request body (annotated)
+Here is the complete payout request payload with comments explaining each field and where its value comes from. Note the additional fields compared to payins: channel, provider_name, and provider_code.
+
+POST /api/v2/payments - Payout Annotated
+Copy
+{
+  "username": "your_payd_username",       // Payd username of the sending account
+  "network_code": "344f1324-...",         // The "id" from Network Discovery API (withdrawal)
+  "account_name": "bank",                 // "bank" for bank networks, "phone" for mobile
+  "account_holder_name": "John Doe",      // Recipient's bank/mobile money account name
+  "account_number": "0000000000",         // Bank account number or mobile money number (with + and country code)
+  "amount": 1800,                         // Amount in the specified currency
+  "phone_number": "+2340000000000",       // Recipient's phone number with country code (+)
+  "channel_id": "fe8f4989-...",           // The "selected_channel_id" from Network Discovery
+  "narration": "Payment for goods",       // Reason for the payout
+  "currency": "NGN",                      // Must match the country of the network
+  "callback_url": "https://your-server.com/callback",  // Webhook URL for status updates
+  "transaction_channel": "bank",          // "bank" or "phone", matching the network type
+  "channel": "bank",                      // "bank" or "phone", same as transaction_channel
+  "provider_name": "OPay",               // The "name" from the specific network in Network Discovery
+  "provider_code": "100004",             // The "code" from the specific network in Network Discovery
+  "wallet_type": "local"                 // Optional: "local" (default) or "USD". Amount stays in payout currency either way
+}
+Field reference
+How each field maps from the Network Discovery API and how it should be formatted. Payouts require additional fields compared to payins.
+
+Field	Source / Format
+network_code	The id of the network from Network Discovery. Never hardcode.
+channel_id	The selected_channel_id from the same network object.
+provider_name	The name of the network (e.g., "OPay", "MTN Mobile Money"). Payouts only.
+provider_code	The code of the network (e.g., "100004"). Payouts only.
+account_name / transaction_channel / channel	All three must be "bank" (from banks array) or "phone" (from mobile array).
+account_number	Mobile: number with + and country code. Bank: bank account number being paid out to.
+account_holder_name	Full name on the recipient's bank or mobile money account.
+currency	Must match the country of the network (NGN, ZAR, UGX, etc.).
+amount	Must fall within the network's min_amount and max_amount.
+correlator_id	Returned in the success response instead of transaction_reference. This is the Payd transaction reference. The webhook will include transaction_reference.
+Transaction limits
+Each network returned by the Network Discovery API includes min_amount and max_amount fields specifying the allowed transaction range. Ensure your payout amount falls within these limits.
+
+Kenya limits For all transactions in Kenya, the limits are KES 10 (minimum) and KES 250,000 (maximum).
+Request examples
+This example sends a payout to a Nigerian bank account. The network_code, channel_id, provider_name, and provider_code values are obtained from the Network Discovery API.
+
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "network_code": "344f1324-11fb-4875-bd74-fbb43cd2b32d",
+    "account_name": "bank",
+    "account_holder_name": "John Doe",
+    "account_number": "0000000000",
+    "amount": 1800,
+    "phone_number": "+2340000000000",
+    "channel_id": "fe8f4989-3bf6-41ca-9621-ffe2bc127569",
+    "narration": "Payment for goods",
+    "currency": "NGN",
+    "callback_url": "https://your-server.com/callback",
+    "transaction_channel": "bank",
+    "channel": "bank",
+    "provider_name": "OPay",
+    "provider_code": "100004"
+  }'
+Response
+Success response
+The payout has been initiated. The correlator_id is the Payd transaction reference. Wait for the webhook to confirm the final status.
+
+200 OK - Payout Initiated
+Copy
+{
+  "success": true,
+  "correlator_id": "9BD090722409eW",
+  "message": "Transaction request sent successfully",
+  "status": "SUCCESS",
+  "channel": "",
+  "amount": 0
+}
+Error response
+The request failed validation. Returns an error status code (e.g., 400).
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "invalid phone number"
+}
+Webhook responses
+After the payout is processed, Payd sends a POST request to your callback_url with the final transaction status. The result_code and status together are the source of truth for the transaction outcome.
+
+Payout completed
+The amount is computed in KES (accounting currency). The third_party_trans_id is the transaction ID from the payment network if available; otherwise the Payd reference is passed.
+
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD113419309eW",
+  "result_code": 0,
+  "remarks": "complete",
+  "third_party_trans_id": "9BD113419309eW",
+  "amount": 132.61,
+  "transaction_date": "2026-02-09 11:34:42.692858332 +0000 UTC m=+451424.989475964",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "+250700000000",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Payout failed
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD110009989eR",
+  "result_code": 3000,
+  "remarks": "other",
+  "transaction_date": "2026-02-09 11:11:38.71307619 +0000 UTC m=+13396.698281768",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": "failed"
+}
+Important The initial API response only confirms the payout request was accepted. Always wait for the webhook callback to determine the final outcome. Check result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Related
+🏪
+Merchant Payouts
+Pay to Paybill and Till numbers
+
+🔄
+Payd-to-Payd Transfers
+Move money between Payd accounts
+....
+
+Payouts
+Merchant Payouts (Kenya)
+Pay to M-Pesa Paybill and Till numbers in Kenya. This is useful for B2B payments, utility bills, and any merchant that accepts M-Pesa business payments.
+
+Supported merchant types
+Paybill
+Pay to a Paybill number with an account reference. Commonly used for utilities, banks, and large businesses.
+
+Example: Paybill 247247
+
+Till Number
+Pay to a Till (Buy Goods) number. Commonly used for retail merchants and small businesses.
+
+Example: Till 5432100
+
+Endpoint
+POST
+/api/v2/payments
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+username	string	Required	Your Payd account username
+amount	number	Required	Amount in KES to pay to the merchant
+currency	string	Required	Must be "KES"
+phone_number	string	Required	Sender's phone number with country code (e.g., +254700000000)
+narration	string	Required	Description of the payment
+transaction_channel	string	Required	Must be "bank"
+channel	string	Required	Must be "bank"
+business_account	string	Required	The Paybill or Till number (business short code) of the recipient merchant
+business_number	string	Required	The account number under the Paybill number (not applicable for Till payments - Till numbers do not have account numbers)
+callback_url	string	Required	URL to receive webhook notification with the final transaction status
+wallet_type	string	Optional	"local" (default) or "USD". When set to "USD", the payout is funded from your USD wallet. The amount is still specified in KES and Payd converts from your USD balance automatically
+Paybill vs Till For Paybill payments, business_account is the Paybill number and business_number is the account number under that Paybill. For Till payments, business_account is the Till number and business_number is not needed - you can pass any value.
+transaction_channel and channel Both transaction_channel and channel must always be set to "bank" for merchant payouts.
+Request examples
+This example pays KES 12 to a Paybill merchant:
+
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/payments \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "username": "your_payd_username",
+    "amount": 12,
+    "currency": "KES",
+    "phone_number": "+254700000000",
+    "narration": "Payment for goods",
+    "transaction_channel": "bank",
+    "channel": "bank",
+    "business_account": "247247",
+    "business_number": "0000000000000",
+    "callback_url": "https://your-server.com/callback"
+  }'
+Responses
+Success Response
+The payout request was accepted and is being processed. The success: true here only means the request was accepted - wait for the webhook for the final outcome.
+
+200 OK
+Copy
+{
+  "success": true,
+  "correlator_id": "9BD090722409eW",
+  "message": "Transaction request sent successfully",
+  "status": "SUCCESS",
+  "channel": "",
+  "amount": 0
+}
+Merchant payouts return a correlator_id instead of transaction_reference. Both serve as unique identifiers - the webhook will include the transaction_reference.
+Error Response
+The request failed validation. Returns an error status code (e.g. 400).
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "invalid phone number"
+}
+Webhook response
+After the payment is processed, Payd sends a POST request to your callback_url with the final transaction status. The result_code and status together are the source of truth for the transaction outcome.
+
+Payment completed
+The third_party_trans_id is the M-Pesa transaction receipt number from Safaricom.
+
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD103739849eR",
+  "result_code": 0,
+  "remarks": "Successfully processes m-pesa transaction",
+  "third_party_trans_id": "UB9C46DH3Q",
+  "amount": 12,
+  "transaction_date": "2026-02-09 10:37:50.286784611 +0000 UTC m=+448005.605396772",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Payment failed / cancelled
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD104311505eR",
+  "result_code": 1,
+  "remarks": "Transaction failed with message: [Request Cancelled by user.]",
+  "transaction_date": "November",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": ""
+}
+Important The initial API response only confirms the payout request was accepted. Always wait for the webhook callback to determine the final outcome. Check result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Related
+🔄
+Payd-to-Payd Transfers
+Send between Payd accounts
+
+💳
+Kenya Payins
+Collect M-Pesa payments
+
+....
+
+Payouts
+Payd-to-Payd Transfers
+Send money instantly between Payd accounts. These transfers are processed immediately and don't require network discovery or webhook handling - the response confirms the transfer.
+
+Key features
+⚡
+Instant
+Transfers complete immediately
+
+🆓
+Zero fees
+No charges for internal transfers
+
+✅
+Simple
+No network discovery needed
+
+Endpoint
+POST
+/api/v2/p2p
+Request parameters
+Body Parameters (JSON)
+Parameter	Type	Required	Description
+receiver_username	string	Required	Payd username of the recipient
+amount	number	Required	Amount to transfer
+narration	string	Required	Description of the transfer
+phone_number	string	Required	Recipient's phone number with country code (e.g., +254700000000)
+wallet_type	string	Optional	"local" (default) or "USD". When set to "USD", the transfer is funded from your USD wallet. The amount is still specified in the local currency and Payd converts from your USD balance automatically
+phone_number The phone_number field is the recipient's phone number associated with their Payd account.
+Request examples
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -X POST https://api.payd.money/api/v2/p2p \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "receiver_username": "recipient_username",
+    "amount": 10,
+    "narration": "Family breakfast",
+    "phone_number": "+254700000000"
+  }'
+Responses
+Success Response
+The transfer was processed successfully. Both accounts have been updated.
+
+200 OK
+Copy
+{
+  "transaction_reference": "9BD12041887.eS",
+  "success": true,
+  "message": "Transaction request sent successfully",
+  "trackingId": "",
+  "reference": "",
+  "result": null
+}
+Error Response
+The request failed validation. Returns an error status code (e.g. 400).
+
+400 Bad Request
+Copy
+{
+  "status": 400,
+  "success": false,
+  "message": "invalid phone number"
+}
+Webhook response
+Payd-to-Payd transfers follow the same webhook format as M-Pesa payouts. After the transfer is processed, Payd sends a POST request to your callback URL with the final transaction status. The result_code and status together are the source of truth for the transaction outcome.
+
+Transfer completed
+Success Callback
+Copy
+{
+  "transaction_reference": "9BD103739849eR",
+  "result_code": 0,
+  "remarks": "Successfully processes m-pesa transaction",
+  "third_party_trans_id": "UB9C46DH3Q",
+  "amount": 10,
+  "transaction_date": "2026-02-09 10:37:50.286784611 +0000 UTC m=+448005.605396772",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "customer_name": "",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+Transfer failed
+Failure Callback
+Copy
+{
+  "transaction_reference": "9BD104311505eR",
+  "result_code": 1,
+  "remarks": "Transaction failed with message: [Request Cancelled by user.]",
+  "transaction_date": "November",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "success": false,
+  "status": ""
+}
+Important Always wait for the webhook callback to determine the final outcome. Check result_code and status: result_code: 0 + status: "success" means the transaction succeeded.
+Related
+🏪
+Merchant Payouts
+Pay to Paybill and Till numbers
+
+💳
+Kenya Payins
+Collect M-Pesa payments
+
+......
+Resources
+Transaction Status
+Look up the full details and current status of any Payd transaction using its transaction reference.
+
+Endpoint
+GET
+/api/v1/status/{transaction_reference}
+Replace {transaction_reference} with the Payd transaction reference returned from the original API call or webhook (e.g., 9BD103350408eR).
+
+Reference suffixes
+The suffix of a Payd transaction reference indicates the transaction type:
+
+Suffix	Transaction type	Example
+eR	Receipt (payin/collection)	9BD103350408eR
+eW	Withdrawal (payout)	9BD090722409eW
+eS	Payd-to-Payd transfer	9BD12041887.eS
+eT	Top-up	9BD110045632eT
+Request examples
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -G https://api.payd.money/api/v1/status/9BD103350408eR \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD'
+Response
+200 OK
+Copy
+{
+  "id": "559084cb-3ab0-4131-a161-9b08231a60d3",
+  "account_id": "",
+  "billing_currency": "",
+  "currency": "KES",
+  "code": "9BD103350408eR",
+  "conversion_rate": 0,
+  "amount": 10000,
+  "billing_currency_amount": 0,
+  "balance": 4109741.52,
+  "type": "receipt",
+  "transaction_details": {
+    "payer": "+254700000000",
+    "merchant_id": "9BD103350408eR:UBC7G6FFA3",
+    "phone_number": "+254700000000",
+    "processed_at": {
+      "seconds": 1770888820,
+      "nanos": 350838138
+    },
+    "reason": "Successfully processes m-pesa transaction",
+    "channel": "mobile",
+    "account_number": "9654793f-c567-439f-9403-3dafaf6eaf81",
+    "status": "success",
+    "receiver": "Your Business Name",
+    "email_address": "you@example.com"
+  },
+  "transaction_category": "fiat",
+  "user_id": "",
+  "request_metadata": null,
+  "created_at": "2026-02-12T09:33:40.360254Z"
+}
+Response fields
+Field	Type	Description
+id	string	Internal unique identifier (UUID)
+code	string	The Payd transaction reference
+currency	string	Transaction currency (e.g., "KES", "NGN")
+amount	number	Transaction amount
+balance	number	Account balance after the transaction
+type	string	Transaction type: "receipt", "withdrawal", "transfer", or "topup"
+transaction_category	string	Category: "fiat" for local currency transactions
+conversion_rate	number	FX conversion rate applied (0 if same currency)
+transaction_details	object	Detailed transaction info (see below)
+created_at	string	ISO 8601 timestamp of when the transaction was created
+transaction_details
+Field	Type	Description
+status	string	Transaction status: "success" or "failed"
+payer	string	Phone number or identifier of the payer
+receiver	string	Name of the receiving party
+phone_number	string	Phone number involved in the transaction
+merchant_id	string	Payd reference combined with the third-party transaction ID
+reason	string	Human-readable outcome description
+channel	string	Payment channel (e.g., "mobile", "bank", "card")
+processed_at	object	Timestamp with seconds (Unix epoch) and nanos
+email_address	string	Email address associated with the account
+account_number	string	Internal account identifier
+Related
+📖
+Core Concepts
+Transaction references and status
+
+🔔
+Webhooks
+Real-time transaction notifications
+
+...
+
+Resources
+Balances
+Fetch all account balances for a Payd user. Returns the local fiat balance (KES) and the USD wallet balance.
+
+Endpoint
+GET
+/api/v1/accounts/{username}/all_balances
+Replace {username} with the Payd account username whose balances you want to retrieve.
+
+Request examples
+cURL
+JavaScript
+Python
+bash
+Copy
+curl -G https://api.payd.money/api/v1/accounts/your_payd_username/all_balances \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD'
+Response
+200 OK
+Copy
+{
+  "fiat_balance": {
+    "balance": 37767.63,
+    "converted_balance": 37767.63,
+    "currency": "KES"
+  },
+  "onchain_balance": {
+    "balance": 29065,
+    "converted_balance": 29065,
+    "currency": "USD"
+  }
+}
+Response fields
+fiat_balance
+The user's local currency balance.
+
+Field	Type	Description
+balance	number	Available fiat balance
+converted_balance	number	Balance converted to the display currency
+currency	string	Currency code (e.g., "KES")
+onchain_balance
+The user's USD wallet balance.
+
+Field	Type	Description
+balance	number	Available USD wallet balance
+converted_balance	number	Balance converted to the display currency
+currency	string	Currency code ("USD")
+wallet_type on payouts When making payouts, you can specify an optional wallet_type field ("local" or "USD") to choose which balance to debit. Even when wallet_type is "USD", the amount is always specified in the payout currency (e.g., KES, NGN). Payd handles the conversion from your USD balance automatically. See the payout API pages for details.
+Related
+💳
+Kenya Payouts
+Send money via M-Pesa
+
+🌍
+Pan-African Payouts
+Send money across Africa
+....
+Resources
+Network Discovery
+The Network Discovery API lets you query available payment networks, channels, and transaction limits for any supported country. This is required before making pan-African payin or payout requests.
+
+Why is this needed?
+Different countries support different payment networks (M-Pesa, MTN Mobile Money, Airtel Money, OPay, various banks, etc.). The Network Discovery API tells you:
+
+Which networks are available in a country (mobile money providers, banks)
+The network_code (from id) and channel_id (from selected_channel_id) to use in your payment requests
+Transaction limits - minimum and maximum amounts per network (min_amount and max_amount)
+The account number format expected - account_number_type tells you if the account number should be a phone number or bank account
+Available channels (channel_ids) with the recommended one pre-selected (selected_channel_id)
+Endpoint
+GET
+/v2/networks/grouped
+Note: This endpoint uses /v2 directly with no /api prefix.
+
+Query parameters
+Query Parameters
+Parameter	Type	Required	Description
+transaction_type	string	Required	"receipt" for payins (collections) or "withdrawal" for payouts (disbursements)
+dial_code	string	Required	Country dial code with + prefix (e.g., +254, +234, +27)
+Supported countries
+Use the corresponding dial code as the dial_code query parameter.
+
+Country	Dial Code
+Uganda	+256
+Rwanda	+250
+Tanzania	+255
+Ghana	+233
+Nigeria	+234
+Cote d'Ivoire	+225
+Senegal	+221
+Togo	+228
+Benin	+229
+Mali	+223
+Burkina Faso	+226
+Cameroon	+237
+Gabon	+241
+Republic of Congo	+242
+DR Congo	+243
+South Africa	+27
+Zambia	+260
+Malawi	+265
+Botswana	+267
+Note: Kenya is not included here as it uses a separate integration via the Kenya Payins and Kenya Payouts endpoints, which do not require network discovery.
+
+Request examples
+cURL
+JavaScript
+Python
+bash
+Copy
+# Get available payin networks for Nigeria
+curl -G https://api.payd.money/v2/networks/grouped \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  --data-urlencode "transaction_type=receipt" \
+  --data-urlencode "dial_code=+234"
+
+# Get available payout networks for Uganda
+curl -G https://api.payd.money/v2/networks/grouped \
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  --data-urlencode "transaction_type=withdrawal" \
+  --data-urlencode "dial_code=+256"
+Response structure
+The response is a JSON object containing three arrays of network objects, grouped by type.
+
+Example Response
+Copy
+{
+  "defaults": [],
+  "mobile": [
+    {
+      "id": "0cca95de-c028-48fd-8806-45b4e32fe6f1",
+      "code": "Mobile Money",
+      "updated_at": "0001-01-01T00:00:00Z",
+      "status": "active",
+      "account_number_type": "phone",
+      "country": "UG",
+      "name": "Mobile Money",
+      "channel_ids": [
+        "e167def0-c4f0-46e2-aaa9-50046f13b0a7",
+        "e573694c-d9d2-4511-8dec-aa633baf19f3"
+      ],
+      "selected_channel_id": "e573694c-d9d2-4511-8dec-aa633baf19f3",
+      "country_account_number_type": "UGPHONE",
+      "min_amount": 15000,
+      "max_amount": 3000000
+    }
+  ],
+  "banks": [
+    {
+      "id": "28281f21-4705-431f-a752-9a485628c76a",
+      "code": "",
+      "updated_at": "0001-01-01T00:00:00Z",
+      "status": "active",
+      "account_number_type": "bank",
+      "country": "ALL",
+      "name": "Manual Input",
+      "channel_ids": [
+        "1239227d-f33a-4d7a-8520-0a0cf41988fb",
+        "3afcad16-1f7c-469b-853e-57c216ef2f36"
+      ],
+      "selected_channel_id": "48f72484-f2a5-4bef-8bc1-f57ccd1c837d",
+      "country_account_number_type": "ALLBANK",
+      "min_amount": 15000,
+      "max_amount": 36000000
+    }
+  ]
+}
+Response arrays
+Array	Description
+defaults	Default networks for the country (may be empty)
+mobile	Mobile money networks (M-Pesa, MTN Mobile Money, Airtel Money, etc.)
+banks	Bank transfer networks (Manual Input, specific banks, etc.)
+Network object fields
+Each network object within the arrays contains the following fields:
+
+Field	Type	Description
+id	string	Unique network identifier - use as network_code in payment requests
+code	string	The network's code identifier (e.g., "Mobile Money", or empty string for some banks)
+updated_at	string	ISO 8601 timestamp of when the network was last updated
+status	string	Network status (e.g., "active")
+account_number_type	string	Tells you the expected account format - "phone" for mobile numbers, "bank" for bank accounts
+country	string	ISO country code (e.g., "UG", "NG") or "ALL" for universal networks
+name	string	Display name of the network (e.g., "MTN Mobile Money", "OPay", "Manual Input")
+channel_ids	string[]	Array of available channel IDs for this network
+selected_channel_id	string	Recommended channel - use as channel_id in payment requests
+country_account_number_type	string	Country-specific account type code (e.g., "UGPHONE", "ALLBANK")
+min_amount	number	Minimum transaction amount for this network (in the local currency's smallest unit)
+max_amount	number	Maximum transaction amount for this network (in the local currency's smallest unit)
+Using the response data
+Each network object in the response provides the values you need for your payin or payout request. The key is mapping the correct fields.
+
+Field mapping
+Map these network discovery fields to the corresponding fields in your payment request:
+
+Network Field	Maps To	Description
+id	network_code	Use the network's id as network_code in your payment request
+selected_channel_id	channel_id	Use the recommended channel as channel_id in your payment request
+min_amount	-	Minimum allowed transaction amount - validate before submitting
+max_amount	-	Maximum allowed transaction amount - validate before submitting
+account_number_type	-	Determines the account_number format: "phone" means use a phone number, "bank" means use a bank account number
+name	-	Display name for the network (e.g., "MTN Mobile Money", "OPay", "Manual Input")
+channel_ids	-	All available channels; selected_channel_id is the recommended one to use
+Additional payout fields
+When making payout (withdrawal) requests, you need two additional fields from the network discovery response:
+
+Network Field	Maps To	Description
+name	provider_name	Use the network name as provider_name in payout requests
+code	provider_code	Use the network code as provider_code in payout requests
+Use exact values - do not hardcode The network_code, channel_id, provider_name, and provider_code must be copied exactly from the network discovery response. Do not hardcode these values - they may change as networks are updated.
+Related
+Pan-African Payins
+Use network IDs for collections
+
+Pan-African Payouts
+Use network IDs for disbursements
+
+.....
+
+
+
+
+
+
+
+

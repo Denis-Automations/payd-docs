@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payd API Documentation Portal</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked for MD Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Prism for Code Highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-http.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #0a0b0e;
+            --sidebar-bg: rgba(15, 17, 22, 0.95);
+            --content-bg: #111318;
+            --text-main: #e1e1e6;
+            --text-muted: #9494a3;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #8a2be2;
+            --sidebar-width: 280px;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        .app-container { display: flex; height: 100vh; }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(20px);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-box {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 8px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-container { flex: 1; padding: 1.5rem 1rem; overflow-y: auto; }
+        .nav-group { margin-bottom: 1.5rem; }
+        .nav-group-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            margin-left: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.6rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            margin-bottom: 2px;
+        }
+        .nav-item:hover { color: var(--accent-primary); background: rgba(0, 212, 255, 0.05); }
+        .nav-item.active {
+            color: #fff;
+            background: rgba(0, 212, 255, 0.15);
+            box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.2);
+        }
+
+        /* Content Area Styling */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding: 3rem 4rem;
+            background: linear-gradient(180deg, var(--bg-color) 0%, #0d0e12 100%);
+        }
+
+        .content-wrapper { max-width: 900px; margin: 0 auto; }
+
+        #markdown-content { animation: fadeIn 0.3s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Markdown Overrides */
+        #markdown-content h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1.5rem; color: #fff; }
+        #markdown-content h2 { font-size: 1.75rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: #fff; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; }
+        #markdown-content h3 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; }
+        #markdown-content p { margin-bottom: 1.25rem; color: var(--text-muted); font-size: 1rem; }
+        
+        pre[class*="language-"] {
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            background: #1a1c23 !important;
+            border: 1px solid var(--glass-border);
+            padding: 1.25rem !important;
+        }
+        code { font-family: 'JetBrains Mono', monospace !important; font-size: 0.85rem !important; }
+
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.05); color: #fff; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--glass-border); color: var(--text-muted); }
+
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border: 1px solid transparent;
+        }
+        .alert-important { background: rgba(255, 107, 107, 0.1); border-color: rgba(255, 107, 107, 0.2); color: #ff6b6b; }
+        .alert-tip { background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.2); color: var(--accent-primary); }
+        .alert-warning { background: rgba(255, 193, 7, 0.1); border-color: rgba(255, 193, 7, 0.2); color: #ffc107; }
+
+        @media (max-width: 1024px) { .main-content { padding: 2rem; } }
+        @media (max-width: 768px) { .sidebar { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-box"></div>
+                <h1>Payd Docs</h1>
+            </div>
+            <div class="nav-container">
+                <div class="nav-group">
+                    <div class="nav-group-title">Getting Started</div>
+                    <div class="nav-item active" data-file="getting-started.md">Introduction</div>
+                    <div class="nav-item" data-file="authentication.md">Authentication</div>
+                    <div class="nav-item" data-file="core-concepts.md">Core Concepts</div>
+                    <div class="nav-item" data-file="webhooks.md">Webhooks</div>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Payments (Collections)</div>
+                    <div class="nav-item" data-file="collections-kenya.md">Kenya M-Pesa</div>
+                    <div class="nav-item" data-file="collections-pan-african.md">Pan-African</div>
+                    <div class="nav-item" data-file="card-payments.md">Card Payments</div>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Payouts (Withdrawals)</div>
+                    <div class="nav-item" data-file="payouts-kenya.md">Kenya M-Pesa</div>
+                    <div class="nav-item" data-file="payouts-pan-african.md">Pan-African</div>
+                    <div class="nav-item" data-file="merchant-payouts.md">Merchant Payouts</div>
+                    <div class="nav-item" data-file="p2p-transfers.md">Internal Transfers</div>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Resources</div>
+                    <div class="nav-item" data-file="status-api.md">Transaction Status</div>
+                    <div class="nav-item" data-file="balances-api.md">Account Balances</div>
+                    <div class="nav-item" data-file="network-discovery.md">Network Discovery</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <div id="markdown-content"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const docsData = {
+"getting-started.md": `# Getting Started
+
+## Introduction
+Payd is a global payments platform that makes it simple for freelancers, creatives, remote workers, and the businesses that work with them to get paid globally and spend locally. The Payd API lets you integrate payments directly into your application.
+
+### What you can build
+*   **💳 Collect Payments:** Accept M-Pesa, mobile money, bank transfers, and card payments from customers across Africa.
+*   **🏦 Send Payouts:** Disburse funds to mobile wallets, bank accounts, and merchant accounts across the continent.
+*   **🔄 Internal Transfers:** Move money instantly between Payd accounts with zero fees.
+*   **🌍 Pan-African Coverage:** Reach customers and partners in Kenya, Nigeria, South Africa, and more with a single integration.
+
+## Base URL
+All Payd API requests are made against a single production base URL:
+
+**Base URL:** \`https://api.payd.money\`
+
+> [!WARNING]
+> No sandbox yet. Payd currently operates in production only. A sandbox environment is under development. In the meantime, test with small transaction amounts within network limits and always rely on webhook callbacks to confirm final transaction status.
+
+## Quick Start
+Follow these steps to make your first API call:
+
+1.  **Create a Payd account:** Sign up at app.payd.money and complete KYC verification to activate your account.
+2.  **Generate API keys:** Go to **Profile → API Keys** in the Payd dashboard. Name your key and save the username and password securely - they are shown only once.
+3.  **Make your first API call:** Use HTTP Basic Authentication with your credentials to call any Payd endpoint. Start with a small M-Pesa collection to verify your integration.
+4.  **Handle webhooks:** Set up a callback URL to receive transaction status updates. The webhook is the source of truth for whether a transaction succeeded or failed.
+
+## Your First Request
+Here's a simple M-Pesa collection request to get started. Replace the credentials and phone number with your own:
+
+\`\`\`bash
+curl -X POST https://api.payd.money/api/v2/payments \\
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "username": "your_payd_username",
+    "channel": "MPESA",
+    "amount": 10,
+    "phone_number": "0700000000",
+    "narration": "Test payment",
+    "currency": "KES",
+    "callback_url": "https://your-server.com/webhook"
+  }'
+\`\`\`
+
+**What happens next?**
+If successful, the customer receives an STK push on their phone to authorize the payment. Once they enter their M-Pesa PIN, Payd sends a webhook to your \`callback_url\` with the final result.
+
+## Supported Markets
+Payd currently supports 20 countries across Africa.
+
+| Country | Dial Code | Currency |
+| :--- | :--- | :--- |
+| 🇰🇪 Kenya | +254 | KES |
+| 🇺🇬 Uganda | +256 | UGX |
+| 🇷🇼 Rwanda | +250 | RWF |
+| 🇹🇿 Tanzania | +255 | TZS |
+| 🇬🇭 Ghana | +233 | GHS |
+| 🇳🇬 Nigeria | +234 | NGN |
+| 🇨🇮 Cote d'Ivoire | +225 | XOF |
+| 🇸🇳 Senegal | +221 | XOF |
+| 🇹🇬 Togo | +228 | XOF |
+| 🇧🇯 Benin | +229 | XOF |
+| 🇲🇱 Mali | +223 | XOF |
+| 🇧🇫 Burkina Faso | +226 | XOF |
+| 🇨🇲 Cameroon | +237 | XAF |
+| 🇬🇦 Gabon | +241 | XAF |
+| 🇨🇬 Republic of Congo | +242 | XAF |
+| 🇨🇩 DR Congo | +243 | CDF |
+| 🇿🇦 South Africa | +27 | ZAR |
+| 🇿🇲 Zambia | +260 | ZMW |
+| 🇲🇼 Malawi | +265 | MWK |
+| 🇧🇼 Botswana | +267 | BWP |
+
+> [!TIP]
+> Use the **Network Discovery API** to check which payment networks (mobile money and bank) are available in each country.`,
+
+"authentication.md": `# Authentication
+
+Payd uses HTTP Basic Authentication for all API requests. You'll need to generate API credentials from your Payd dashboard before making any calls.
+
+## Generating API Keys
+To get your API credentials, follow these steps in the Payd web app:
+
+1.  **Log in to the Payd Web App:** Go to app.payd.money and sign in. Your account must be activated and KYC verified.
+2.  **Navigate to API Keys:** On desktop, open the **Profile** dropdown (top-right); on mobile, go to **My Account**, then select **API Keys**.
+3.  **Create a new API key:** Give it a descriptive name (e.g., "Production" or "My App") and click generate.
+4.  **Save your credentials:** Payd will display a **Username** and **Password**. Copy and store them securely - these are shown only once and cannot be retrieved later.
+
+> [!IMPORTANT]
+> Your API credentials are shown only once. If you lose them, you'll need to generate a new API key.
+
+## How Authentication Works
+Every API request must include an **Authorization** header with your credentials encoded in Base64:
+
+\`\`\`http
+Authorization: Basic base64(username:password)
+\`\`\`
+
+Most HTTP libraries handle Basic Auth natively.
+
+## Security Best Practices
+*   **🔒 Never expose credentials in client-side code:** Always make API calls from your server.
+*   **🗝️ Use environment variables:** Store credentials in environment variables or a secrets manager.
+*   **🔄 Rotate keys regularly:** Generate new API keys periodically and revoke compromised ones.`,
+
+"core-concepts.md": `# Core Concepts
+
+Before integrating with Payd, it's important to understand the fundamental concepts that underpin every transaction.
+
+## Transaction Reference
+Every Payd transaction generates a unique \`transaction_reference\`. This is the primary identifier used across the entire lifecycle:
+*   **API responses:** Returned when a transaction is initiated.
+*   **Webhooks:** Included in every callback notification.
+*   **Reconciliation:** Used to match and verify transactions.
+*   **Support:** Required when contacting Payd about a transaction.
+
+### Reference Suffixes
+The suffix of the reference indicates the transaction type:
+
+| Suffix | Type |
+| :--- | :--- |
+| **eR** | Receipt (payin/collection) |
+| **eW** | Withdrawal (payout) |
+| **eS** | Payd-to-Payd transfer |
+| **eT** | Top-up |
+
+> [!IMPORTANT]
+> **Always store the transaction reference.** You'll need it to correlate webhooks, handle support queries, and reconcile payments.
+
+## Source of Truth for Status
+Payd API flows are **asynchronous**. A successful API response does **not** mean the transaction is complete.
+
+| Context | Source of Truth |
+| :--- | :--- |
+| Was the API request accepted? | \`success\` boolean in API response |
+| Did the transaction actually complete? | \`result_code\` + \`status\` in **webhook** |
+
+**Outcome Mapping:**
+*   **Transaction Succeeded:** \`result_code\` = 0 and \`status\` = "success"
+*   **Transaction Failed:** \`result_code\` ≠ 0 and \`status\` = "failed"`,
+
+"webhooks.md": `# Webhooks
+
+Payd uses webhooks (callbacks) to notify your application about the final outcome of a transaction.
+
+## How Webhooks Work
+When you initiate a payment, you include a \`callback_url\`. Once the transaction reaches its final state, Payd sends an **HTTP POST** request with a JSON body to that URL.
+
+> [!IMPORTANT]
+> Callback URLs must be publicly reachable and respond with an **HTTP 200** status code.
+
+## Kenya M-Pesa Webhooks
+
+### Successful Transaction
+\`\`\`json
+{
+  "transaction_reference": "9BD103739849eR",
+  "result_code": 0,
+  "remarks": "Successfully processes m-pesa transaction",
+  "third_party_trans_id": "UB9C46DH3Q",
+  "amount": 10,
+  "transaction_date": "2026-02-09 10:37:50.286784611 +0000 UTC",
+  "forward_url": "https://your-server.com/callback",
+  "order_id": "",
+  "user_id": "0de616fc-61f7-46e2-aa36-4c9eda58ed37",
+  "success": true,
+  "web3_transaction_reference": ""
+}
+\`\`\`
+
+## Field Reference
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| \`transaction_reference\` | string | Unique Payd identifier. |
+| \`result_code\` | integer | \`0\` = success. Non-zero = failure (\`1\` for M-Pesa, \`3000\` for Pan-African). |
+| \`remarks\` | string | Human-readable outcome or failure reason. |
+| \`third_party_trans_id\` | string | External ID (e.g., M-Pesa receipt). |
+| \`amount\` | number | Transaction amount (Pan-African is computed in KES). |
+| \`success\` | boolean | \`true\` if succeeded. |
+
+## Handling Webhooks (Node.js/Express)
+\`\`\`javascript
+app.post('/webhook/payd', (req, res) => {
+  const { transaction_reference, result_code, success, amount } = req.body;
+
+  res.status(200).json({ received: true });
+
+  if (result_code === 0 && success) {
+    console.log('Payment success:', transaction_reference);
+  } else {
+    console.log('Payment failed:', req.body.remarks);
+  }
+});
+\`\`\``,
+
+"collections-kenya.md": `# Collections: Kenya M-Pesa
+
+Collect payments from M-Pesa users in Kenya using **STK Push**.
+
+## Endpoint
+\`POST https://api.payd.money/api/v2/payments\`
+
+## Request Parameters (JSON)
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \`username\` | string | Yes | Your Payd account username. |
+| \`channel\` | string | Yes | Must be \`"MPESA"\`. |
+| \`amount\` | number | Yes | Min 10, Max 250,000 (KES). |
+| \`phone_number\`| string | Yes | 10 digits starting with 0 (e.g., \`0700000000\`). |
+| \`narration\` | string | Yes | Reason shown to customer. |
+| \`currency\` | string | Yes | Must be \`"KES"\`. |
+| \`callback_url\` | string | Yes | URL for transaction status webhook. |
+
+## Example Request
+\`\`\`bash
+curl -X POST https://api.payd.money/api/v2/payments \\
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "username": "your_payd_username",
+    "channel": "MPESA",
+    "amount": 10,
+    "phone_number": "0700000000",
+    "narration": "Payment for goods",
+    "currency": "KES",
+    "callback_url": "https://your-server.com/callback"
+  }'
+\`\`\`
+
+> [!WARNING]
+> The initial response only confirms the STK push was sent. **Wait for the webhook** for the final outcome.`,
+
+"collections-pan-african.md": `# Collections: Pan-African
+
+Collect payments via mobile money and bank transfers across Africa.
+
+> [!IMPORTANT]
+> **Network Discovery Required:** Call the Network Discovery API first to get dynamic \`network_code\` and \`channel_id\` values. Do **not** hardcode these.
+
+## Endpoint
+\`POST https://api.payd.money/api/v3/payments\`
+
+## Request Examples (Nigeria Bank)
+\`\`\`bash
+curl -X POST https://api.payd.money/api/v3/payments \\
+  -u 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "username": "your_payd_username",
+    "account_name": "bank",
+    "amount": 1800,
+    "phone_number": "+2340000000000",
+    "account_number": "0000000000",
+    "network_code": "344f1324-11fb-4875-bd74-fbb43cd2b32d",
+    "channel_id": "af944f0c-ba70-47c7-86dc-1bad5a6ab4e4",
+    "currency": "NGN",
+    "callback_url": "https://your-server.com/callback",
+    "transaction_channel": "bank"
+  }'
+\`\`\`
+
+> [!CAUTION]
+> **South Africa:** Always use \`checkout_url\`, **not** any bank details returned in the object.`,
+
+"card-payments.md": `# Card Payments
+
+Accept Visa and Mastercard via a hosted checkout page (Pesapal).
+
+> [!IMPORTANT]
+> **Approval Required:** Card payments are not enabled by default. Contact hi@payd.money to request access.
+
+## Request Parameters (JSON)
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \`username\` | string | Yes | Your Payd username. |
+| \`channel\` | string | Yes | Must be \`"card"\`. |
+| \`amount\` | number | Yes | Min KES 100. |
+| \`phone_number\` | string | Yes | Customer phone (10 digits). |
+| \`narration\` | string | Yes | Reason for payment. |
+| \`currency\` | string | Yes | Must be \`"KES"\`. |
+| \`callback_url\` | string | Yes | Webhook URL. |
+
+## Important Notes
+*   **Settlement:** Funds settle to your balance after **48 working hours**.
+*   **Minimum Amount:** KES 100.
+*   **Countries:** Supports international cards, but currency must be KES.`,
+
+"payouts-kenya.md": `# Payouts: Kenya M-Pesa
+
+Send money instantly to M-Pesa users in Kenya.
+
+## Endpoint
+\`POST https://api.payd.money/api/v2/withdrawal\`
+
+## Request Parameters (JSON)
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \`phone_number\` | string | Yes | Recipient Kenyan phone (10 digits). |
+| \`amount\` | number | Yes | Min 10, Max 250,000 (KES). |
+| \`narration\` | string | Yes | Reason for disbursement. |
+| \`callback_url\` | string | Yes | Webhook URL for status. |
+| \`channel\` | string | Yes | Must be \`"MPESA"\`. |
+| \`currency\` | string | Yes | Must be \`"KES"\`. |
+
+## Limits
+*   **Min:** KES 10
+*   **Max:** KES 250,000`,
+
+"payouts-pan-african.md": `# Payouts: Pan-African
+
+Send money to mobile wallets and bank accounts across Africa.
+
+> [!IMPORTANT]
+> **Network Discovery Required:** Call the Withdrawal Discovery API first to get network identifiers.
+
+## Request Body Fields
+*   **network_code**: From Network Discovery.
+*   **account_holder_name**: Full name on recipient's account.
+*   **account_number**: Bank account or mobile number.
+*   **provider_name**: e.g., "OPay", "MTN".
+*   **provider_code**: Dynamic network code.
+
+## Wallet Conversion
+If \`wallet_type\` is set to \`"USD"\`, Payd handles the conversion from your USD balance automatically into the local payout currency.`,
+
+"merchant-payouts.md": `# Payouts: Merchant (Kenya)
+
+Pay to M-Pesa **Paybill** and **Till** numbers in Kenya.
+
+## Supported Types
+*   **Paybill:** Pay with an account reference (e.g., Paybill 247247).
+*   **Till Number:** Pay to a Buy Goods number (e.g., Till 5432100).
+
+> [!TIP]
+> **Paybill vs Till:** For Till payments, pass any value for \`business_number\`. Both \`transaction_channel\` and \`channel\` must be \`"bank"\`.`,
+
+"p2p-transfers.md": `# Payd-to-Payd Transfers
+
+Send money instantly between Payd accounts with zero fees.
+
+## Features
+*   ⚡ **Instant:** Transfers complete immediately.
+*   🆓 **Zero fees:** No charges for internal transfers.
+*   ✅ **Simple:** No network discovery needed.
+
+## Endpoint
+\`POST https://api.payd.money/api/v2/p2p\``,
+
+"status-api.md": `# Transaction Status
+
+Look up the details and current status of any Payd transaction.
+
+## Endpoint
+\`GET https://api.payd.money/api/v1/status/{transaction_reference}\`
+
+## Reference Suffixes
+| Suffix | Transaction type | Example |
+| :--- | :--- | :--- |
+| **eR** | Receipt (payin) | 9BD103350408eR |
+| **eW** | Withdrawal (payout)| 9BD090722409eW |
+| **eS** | P2P transfer | 9BD12041887.eS |
+| **eT** | Top-up | 9BD110045632eT |`,
+
+"balances-api.md": `# Account Balances
+
+Fetch all account balances for a Payd user.
+
+## Endpoint
+\`GET https://api.payd.money/api/v1/accounts/{username}/all_balances\`
+
+## Balances Object
+*   **fiat_balance:** Local currency balance (KES).
+*   **onchain_balance:** USD wallet balance.`,
+
+"network-discovery.md": `# Network Discovery
+
+Query available payment networks, channels, and transaction limits. **Required** for all Pan-African transactions.
+
+## Endpoint
+\`GET https://api.payd.money/v2/networks/grouped\`
+
+> [!CAUTION]
+> **No /api prefix:** This endpoint uses /v2 directly. Do not hardcode results; always fetch dynamically as networks update.
+
+## Field Mapping
+| Discovery Field | Payment Request Field |
+| :--- | :--- |
+| \`id\` | \`network_code\` |
+| \`selected_channel_id\` | \`channel_id\` |
+| \`name\` | \`provider_name\` |
+| \`code\` | \`provider_code\` |`
+        };
+
+        const contentDiv = document.getElementById('markdown-content');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (Prism.languages[lang]) {
+                    return Prism.highlight(code, Prism.languages[lang], lang);
+                }
+                return code;
+            },
+            breaks: true,
+            gfm: true
+        });
+
+        const renderer = new marked.Renderer();
+        renderer.blockquote = (content) => {
+            // Ensure content is a string for .includes()
+            const text = typeof content === 'string' ? content : (content.text || String(content));
+            
+            if (text.includes('[!IMPORTANT]')) return `<div class="alert alert-important">${text.replace('[!IMPORTANT]', '<strong>IMPORTANT</strong>')}</div>`;
+            if (text.includes('[!TIP]')) return `<div class="alert alert-tip">${text.replace('[!TIP]', '<strong>TIP</strong>')}</div>`;
+            if (text.includes('[!WARNING]')) return `<div class="alert alert-warning">${text.replace('[!WARNING]', '<strong>WARNING</strong>')}</div>`;
+            if (text.includes('[!NOTE]')) return `<div class="alert alert-tip">${text.replace('[!NOTE]', '<strong>NOTE</strong>')}</div>`;
+            if (text.includes('[!CAUTION]')) return `<div class="alert alert-important">${text.replace('[!CAUTION]', '<strong>CAUTION</strong>')}</div>`;
+            
+            return `<blockquote>${text}</blockquote>`;
+        };
+        marked.setOptions({ renderer });
+
+        function loadDoc(fileName) {
+            const text = docsData[fileName];
+            if (text) {
+                contentDiv.innerHTML = marked.parse(text);
+                Prism.highlightAllUnder(contentDiv);
+                document.querySelector('.main-content').scrollTop = 0;
+            } else {
+                contentDiv.innerHTML = `<h1 style="color: #ff6b6b">Error</h1><p>Documentation content missing: ${fileName}</p>`;
+            }
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(ni => ni.classList.remove('active'));
+                item.classList.add('active');
+                loadDoc(item.getAttribute('data-file'));
+            });
+        });
+
+        loadDoc('getting-started.md');
+    </script>
+</body>
+</html>
